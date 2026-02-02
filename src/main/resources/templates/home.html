@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TapTiles - Home</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .stat-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            min-width: 200px;
+            flex: 1;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+        }
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--col-orange);
+            margin: 0.5rem 0;
+        }
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        .tips-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .tip-card {
+            background: rgba(0, 87, 184, 0.15);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        .tip-card:hover {
+            transform: translateY(-5px);
+            background: rgba(0, 87, 184, 0.25);
+        }
+        .tip-card h3 {
+            color: var(--col-orange-light);
+            margin-bottom: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+<header class="main-header">
+    <div class="header-container">
+        <div class="logo">
+            <a href="/home">TapTiles</a>
+        </div>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="/taptiles?command=new" class="nav-link">Play Game</a></li>
+                <li><a href="/halloffame" class="nav-link">Leaderboard</a></li>
+            </ul>
+        </nav>
+        <div class="user-info">
+            <span th:if="${session.player != null}" th:text="${session.player}">Username</span>
+            <span th:if="${session.player == null}">Guest</span>
+            <span th:if="${session.player != null}"> | <a href="/logout" class="nav-link">Logout</a></span>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <h1>Welcome to TapTiles</h1>
+    <div class="stat-cards">
+        <div class="stat-card">
+            <div class="stat-label">Average Rating</div>
+            <div class="stat-value" th:text="${avgRating}">0</div>
+            <div class="stat-label">out of 5</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Games Played</div>
+            <div class="stat-value" th:text="${gamesPlayed}">0</div>
+            <div class="stat-label">total games</div>
+        </div>
+    </div>
+    <div class="game-info" th:if="${session.player == null}">
+        <h2>Login to Play</h2>
+        <p>Login to access all features: add comments, rate the game, and save your scores!</p>
+        <form action="/login" method="post">
+            <input type="text" name="username" placeholder="Enter your username" required>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+    <div class="game-info" th:if="${session.player != null}">
+        <h2 th:text="'Welcome, ' + ${session.player} + '!'">Welcome, Player!</h2>
+        <p>You can now add comments, rate the game, and your scores will be saved automatically!</p>
+    </div>
+
+    <div class="controls">
+        <a href="/taptiles?command=new">Play Now</a>
+        <a href="/halloffame">View Leaderboard</a>
+    </div>
+    <h2>Top Players</h2>
+    <table class="scores" th:if="${topScores != null && !topScores.empty}">
+        <tr>
+            <th>Rank</th>
+            <th>Player</th>
+            <th>Score</th>
+            <th>Date</th>
+        </tr>
+        <tr th:each="score, status : ${topScores}" th:if="${status.index < 5}">
+            <td th:text="${status.count}">1</td>
+            <td th:text="${score.player}">Player</td>
+            <td th:text="${score.points}">100</td>
+            <td th:text="${score.playedOnDate}">01.01.2001</td>
+        </tr>
+    </table>
+    <p th:if="${topScores == null || topScores.empty}">No scores yet. Be the first to play!</p>
+    <h2>Recent Comments</h2>
+    <div class="game-info" th:if="${recentComments != null && !recentComments.empty}">
+        <div th:each="comment : ${recentComments}" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <p><strong th:text="${comment.player}">Player</strong> - <span th:text="${comment.commentDate}">Date</span></p>
+            <p th:text="${comment.comment}">Comment text here</p>
+        </div>
+    </div>
+    <p th:if="${recentComments == null || recentComments.empty}">No comments yet. Be the first to comment!</p>
+    <h2>Tips & Tricks</h2>
+    <div class="tips-section">
+        <div class="tip-card">
+            <h3>Beginner Tip</h3>
+            <p>Always focus on clearing outer tiles first to expose more matching possibilities.</p>
+        </div>
+        <div class="tip-card">
+            <h3>Strategy</h3>
+            <p>Try to remember the symbols of blocked tiles so you can match them as soon as they become free.</p>
+        </div>
+        <div class="tip-card">
+            <h3>Advanced</h3>
+            <p>Plan several moves ahead by identifying potential chains of matches.</p>
+        </div>
+    </div>
+    <div class="game-info">
+        <h2>About TapTiles</h2>
+        <p>TapTiles is a matching game where you need to pair identical tiles that are free (have at least one side exposed).
+            The faster you match tiles, the higher your score. Challenge yourself to clear the board!</p>
+        <p>Match all tiles before running out of possible moves!</p>
+    </div>
+</div>
+</body>
+</html>

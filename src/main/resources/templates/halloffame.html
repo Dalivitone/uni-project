@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TapTiles – Leaderboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="main-header">
+    <div class="header-container">
+        <div class="logo"><a href="/home">TapTiles</a></div>
+        <nav class="main-nav">
+            <ul>
+                <li><a class="nav-link" href="/home">Home</a></li>
+                <li><a class="nav-link" href="/taptiles?command=new">Play Game</a></li>
+            </ul>
+        </nav>
+        <div class="user-info">
+            <span th:if="${session.player != null}" th:text="${session.player}">Guest</span>
+            <span th:if="${session.player == null}">Guest</span>
+            <span th:if="${session.player != null}"> | <a class="nav-link" href="/logout">Logout</a></span>
+        </div>
+    </div>
+</header>
+<div class="container">
+    <h1>Hall&nbsp;of&nbsp;Fame</h1>
+    <table class="scores" th:if="${scores != null && !scores.empty}">
+        <thead><tr><th>#</th><th>Player</th><th>Score</th><th>Date</th></tr></thead>
+        <tbody>
+        <tr th:each="s, stat : ${scores}">
+            <td th:text="${stat.index + 1}">1</td>
+            <td th:text="${s.player}">player</td>
+            <td th:text="${s.points}">0</td>
+            <td th:text="${s.playedOnDate}">date</td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${scores == null || scores.empty}">No scores yet — be the first to play!</p>
+    <div class="controls">
+        <a href="/home">Back to Home</a>
+    </div>
+</div>
+</body>
+</html>

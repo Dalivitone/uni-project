@@ -1,0 +1,43 @@
+GET http://localhost:8080/api/score/TapTiles
+Accept: application/json
+
+###
+GET http://localhost:8080/api/rating/TapTiles/
+Accept: application/json
+
+###
+GET http://localhost:8080/api/comment/TapTiles
+Accept: application/json
+
+###
+POST http://localhost:8080/api/rating
+Content-Type: application/json
+
+{
+  "player": "nope",
+  "game": "TapTiles",
+  "rating": 5,
+  "ratedOn": "2025-04-09T10:00:00Z"
+}
+
+###
+POST http://localhost:8080/api/comment
+Content-Type: application/json
+
+{
+  "player": "no",
+  "game": "TapTiles",
+  "comment": "sucks",
+  "commentOn": "2025-04-09T10:00:00Z"
+}
+
+###
+POST http://localhost:8080/api/score
+Content-Type: application/json
+
+{
+  "player": "noname",
+  "game": "TapTiles",
+  "score": 100,
+  "scoredOn": "2025-04-09T10:00:00Z"
+}
